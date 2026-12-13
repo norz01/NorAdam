@@ -3,13 +3,14 @@ use axum::{
     extract::{Path, Query, State},
     http::{header, HeaderMap, HeaderValue, StatusCode},
     response::{Html, IntoResponse, Json, Redirect, Response},
-    routing::get,
+    routing::{get, post},
     Router,
 };
 use serde::Deserialize;
 use tower_http::services::ServeDir;
 use tracing::{error, warn};
 
+use crate::contact::{submit_contact, RateLimiter};
 use crate::data::{filter_projects_by_category, ProjectCategory, ResumeData, SiteProfile};
 use crate::i18n::{resolve_lang, Lang};
 use crate::templates::{
@@ -23,6 +24,7 @@ pub struct AppState {
     pub profile: SiteProfile,
     pub resume: ResumeData,
     pub projects: Vec<crate::data::Project>,
+    pub rate_limiter: RateLimiter,
 }
 
 /// Query parameters for language-aware endpoints.
@@ -55,6 +57,7 @@ pub fn build_router(state: AppState) -> Router {
         .route("/healthz", get(healthz))
         .route("/api/profile", get(profile))
         .route("/api/projects", get(projects))
+        .route("/api/contact", post(submit_contact))
         .nest_service("/static", ServeDir::new("static"))
         .with_state(state)
 }
@@ -225,7 +228,7 @@ async fn contact_page(
     render_html(&tmpl)
 }
 
-/// `GET /lang/{code}` — sets `noradam_lang` cookie and redirects safely to `next`.
+/// `GET /lang/{code}` — sets `lang` cookie and redirects safely to `next`.
 async fn switch_lang(Path(code): Path<String>, Query(query): Query<SwitchLangQuery>) -> Response {
     let lang = if code == "ms" { Lang::Ms } else { Lang::En };
     let next = query

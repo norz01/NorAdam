@@ -1,6 +1,7 @@
+use std::net::SocketAddr;
+
 use axum::serve;
 use noradam::build_app;
-use std::net::SocketAddr;
 use tokio::net::TcpListener;
 use tracing::info;
 
@@ -8,8 +9,12 @@ use tracing::info;
 async fn main() {
     let app = build_app();
 
-    let addr: SocketAddr = "0.0.0.0:3000".parse().expect("valid socket address");
-    info!("NorAdam server listening on http://{}", addr);
+    let port: u16 = std::env::var("PORT")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(3000);
+    let addr = SocketAddr::from(([0, 0, 0, 0], port));
+    info!("NorAdam server listening on http://{addr}");
 
     let listener = TcpListener::bind(addr)
         .await

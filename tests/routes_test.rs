@@ -233,3 +233,86 @@ async fn switch_lang_sets_cookie_and_redirects_safely() {
         Some("/")
     );
 }
+
+async fn post_contact(app: &axum::Router, ip: &str, body: &str) -> Response {
+    let req = Request::builder()
+        .method("POST")
+        .uri("/api/contact")
+        .header("content-type", "application/x-www-form-urlencoded")
+        .header("cf-connecting-ip", ip)
+        .body(Body::from(body.to_owned()))
+        .expect("valid post request");
+    app.clone()
+        .oneshot(req)
+        .await
+        .expect("post request should not fail")
+}
+
+#[tokio::test]
+async fn contact_valid_submission_succeeds_in_ms() {
+    let app = build_app();
+    let resp = post_contact(
+        &app,
+        "203.0.113.10",
+        "name=Ali&contact=%40ali_dev&message=Assalamualaikum+nak+bincang+projek+Rust&lang=ms",
+    )
+    .await;
+    assert_eq!(resp.status(), StatusCode::OK);
+    let bytes = axum::body::to_bytes(resp.into_body(), usize::MAX)
+        .await
+        .expect("read body");
+    let html = String::from_utf8(bytes.to_vec()).expect("utf8");
+    assert!(html.contains("md-alert--success"));
+    assert!(html.contains("Terima kasih"));
+}
+
+#[tokio::test]
+async fn contact_rejects_short_message_with_400() {
+    let app = build_app();
+    let resp = post_contact(
+        &app,
+        "203.0.113.11",
+        "name=Ali&contact=ali%40example.com&message=hi&lang=en",
+    )
+    .await;
+    assert_eq!(resp.status(), StatusCode::BAD_REQUEST);
+    let bytes = axum::body::to_bytes(resp.into_body(), usize::MAX)
+        .await
+        .expect("read body");
+    let html = String::from_utf8(bytes.to_vec()).expect("utf8");
+    assert!(html.contains("md-alert--error"));
+}
+
+#[tokio::test]
+async fn contact_honeypot_silently_accepts() {
+    let app = build_app();
+    let resp = post_contact(
+        &app,
+        "203.0.113.12",
+        "name=Bot&contact=bot%40spam.invalid&message=spam&website=https://spam.invalid&lang=en",
+    )
+    .await;
+    assert_eq!(resp.status(), StatusCode::OK);
+}
+
+#[tokio::test]
+async fn contact_rate_limits_excess_bursts() {
+    let app = build_app();
+    let ip = "203.0.113.99";
+    for _ in 0..5 {
+        let resp = post_contact(
+            &app,
+            ip,
+            "name=Tester&contact=test%40example.com&message=Hello+world+testing+burst&lang=en",
+        )
+        .await;
+        assert_eq!(resp.status(), StatusCode::OK);
+    }
+    let blocked = post_contact(
+        &app,
+        ip,
+        "name=Tester&contact=test%40example.com&message=Sixth+message+blocked&lang=en",
+    )
+    .await;
+    assert_eq!(blocked.status(), StatusCode::TOO_MANY_REQUESTS);
+}

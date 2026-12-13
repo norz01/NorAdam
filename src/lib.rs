@@ -1,3 +1,4 @@
+pub mod contact;
 pub mod data;
 pub mod i18n;
 pub mod routes;
@@ -8,6 +9,7 @@ use std::sync::Once;
 use axum::Router;
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 
+use crate::contact::RateLimiter;
 use crate::data::ResumeData;
 use crate::routes::{build_router, AppState};
 
@@ -39,6 +41,7 @@ pub fn build_app() -> Router {
         profile,
         resume,
         projects,
+        rate_limiter: RateLimiter::new(),
     };
 
     build_router(state)
