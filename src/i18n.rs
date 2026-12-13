@@ -12,12 +12,20 @@ pub enum Lang {
     Ms,
 }
 
+impl Lang {
+    /// Return the canonical lowercase ISO-like code for this language.
+    #[must_use]
+    pub const fn as_code(self) -> &'static str {
+        match self {
+            Lang::En => "en",
+            Lang::Ms => "ms",
+        }
+    }
+}
+
 impl std::fmt::Display for Lang {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            Lang::En => write!(f, "en"),
-            Lang::Ms => write!(f, "ms"),
-        }
+        f.write_str(self.as_code())
     }
 }
 
@@ -49,7 +57,6 @@ pub fn resolve_lang(lang_param: Option<&str>, cookie_header: Option<&str>) -> La
                 if let Ok(lang) = Lang::from_str(rest) {
                     return lang;
                 }
-                break;
             }
         }
     }
@@ -62,27 +69,31 @@ mod tests {
     use super::*;
 
     #[test]
-    fn defaults_to_en_on_invalid_query() {
-        assert_eq!(resolve_lang(Some("fr"), None), Lang::En);
-    }
-
-    #[test]
     fn defaults_to_en_on_empty_query() {
+        assert_eq!(resolve_lang(None, None), Lang::En);
         assert_eq!(resolve_lang(Some(""), None), Lang::En);
     }
 
     #[test]
+    fn defaults_to_en_on_invalid_query() {
+        assert_eq!(resolve_lang(Some("fr"), None), Lang::En);
+        assert_eq!(resolve_lang(Some("id"), None), Lang::En);
+    }
+
+    #[test]
     fn defaults_to_en_on_invalid_cookie() {
-        assert_eq!(resolve_lang(None, Some("lang=fr; theme=dark")), Lang::En);
+        assert_eq!(resolve_lang(None, Some("lang=de")), Lang::En);
+        assert_eq!(resolve_lang(None, Some("other=1")), Lang::En);
     }
 
     #[test]
     fn cookie_lang_wins_over_default() {
-        assert_eq!(resolve_lang(None, Some("lang=ms")), Lang::Ms);
+        assert_eq!(resolve_lang(None, Some("foo=bar; lang=ms")), Lang::Ms);
     }
 
     #[test]
     fn query_param_wins_over_cookie() {
+        assert_eq!(resolve_lang(Some("en"), Some("lang=ms")), Lang::En);
         assert_eq!(resolve_lang(Some("ms"), Some("lang=en")), Lang::Ms);
     }
 }

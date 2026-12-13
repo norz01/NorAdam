@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="section-max-width section-pad md-stack">
+  <section class="md-section-header" style="margin-bottom:0;">
+    <div>
+      <h1 class="md-headline-large" style="margin:0;">{% if is_ms %}Portfolio Projek{% else %}Project Portfolio{% endif %}</h1>
+      <p class="md-body-large text-on-surface-variant" style="margin:8px 0 0; max-width: 68ch;">
+        {% if is_ms %}
+        Koleksi sistem cloud, aplikasi Rust, integrasi AI/ML, dan platform web yang saya bina. Tapis mengikut kategori di bawah.
+        {% else %}
+        Cloud infrastructure, Rust applications, AI/ML pipelines, and web platforms I have built. Filter by category below.
+        {% endif %}
+      </p>
+    </div>
+  </section>
+
+  <!-- M3 HTMX Filter Chips -->
+  <div class="md-chip-row" data-chip-group role="group" aria-label="{% if is_ms %}Tapis projek{% else %}Filter projects{% endif %}">
+    {% for chip in category_chips %}
+    <button
+      type="button"
+      class="md-chip {% if chip.selected %}md-chip--selected{% endif %}"
+      data-category="{{ chip.code }}"
+      aria-pressed="{{ chip.selected }}"
+      hx-get="/partials/projects?category={{ chip.code }}&amp;lang={{ lang_code }}"
+      hx-target="#projects-grid"
+      hx-swap="innerHTML">
+      <span>{{ chip.label }}</span>
+    </button>
+    {% endfor %}
+  </div>
+
+  <div id="projects-grid">
+    {% include "partials/project_cards.html" %}
+  </div>
+</div>
+{% endblock %}

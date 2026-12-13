@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="section-max-width section-pad md-stack">
+  <section class="md-resume-header">
+    <div>
+      <h1 class="md-headline-large" style="margin:0;">{{ name }}</h1>
+      <div class="md-title-medium text-primary" style="margin-top:4px;">{{ role }}</div>
+      <div class="md-body-medium text-on-surface-variant" style="margin-top:6px;">
+        {{ location }} &middot; {{ email }} &middot; Telegram {{ telegram }} &middot; github.com/norz01
+      </div>
+    </div>
+    <div class="md-btn-row print-hide">
+      <button type="button" class="md-btn md-btn--filled" onclick="window.print()">
+        <span class="material-symbols-outlined">print</span>
+        <span>{% if is_ms %}Cetak / Simpan PDF{% else %}Print / Save PDF{% endif %}</span>
+      </button>
+      <a class="md-btn md-btn--tonal" href="/contact">
+        <span class="material-symbols-outlined">mail</span>
+        <span>{% if is_ms %}Hubungi Saya{% else %}Contact Me{% endif %}</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Education -->
+  <section class="md-card md-card--outlined md-section">
+    <div class="md-card__content">
+      <h2 class="md-title-large" style="margin:0;">{% if is_ms %}Pendidikan{% else %}Education{% endif %}</h2>
+      <div class="md-resume-item">
+        <div>
+          <div class="md-title-medium">{{ edu_qualification }} — {{ edu_field }}</div>
+          <div class="md-body-medium text-on-surface-variant">{{ edu_institution }} &middot; {{ edu_location }}</div>
+        </div>
+        <span class="md-badge md-badge--primary">{{ edu_status }} &middot; {{ edu_expected }}</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Achievements & Certifications -->
+  <div class="md-grid-2">
+    <section class="md-card md-card--outlined md-section">
+      <div class="md-card__content">
+        <h2 class="md-title-large" style="margin:0;">{% if is_ms %}Pencapaian Pertandingan{% else %}Competition Achievements{% endif %}</h2>
+        <div class="md-resume-list">
+          {% for item in achievements %}
+          <div class="md-resume-item">
+            <div>
+              <div class="md-title-medium">{{ item.title }}</div>
+              <div class="md-body-small">{{ item.event }} &middot; {{ item.category }}</div>
+            </div>
+            <span class="md-badge md-badge--primary">{{ item.year }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="md-card md-card--outlined md-section">
+      <div class="md-card__content">
+        <h2 class="md-title-large" style="margin:0;">{% if is_ms %}Sijil Profesional{% else %}Professional Certifications{% endif %}</h2>
+        <div class="md-resume-list">
+          {% for cert in certifications %}
+          <div class="md-resume-item">
+            <div>
+              <div class="md-title-medium">{{ cert.name }}</div>
+              <div class="md-body-small">{{ cert.issuer }} &middot; {{ cert.level }}</div>
+            </div>
+            <span class="md-badge">{{ cert.year }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Leadership & Experience -->
+  <section class="md-card md-card--outlined md-section">
+    <div class="md-card__content">
+      <h2 class="md-title-large" style="margin:0;">{% if is_ms %}Kepimpinan &amp; Pengalaman{% else %}Leadership &amp; Experience{% endif %}</h2>
+      <div class="md-resume-list">
+        {% for exp in experience %}
+        <div>
+          <div class="md-resume-item">
+            <div class="md-title-medium">{{ exp.role }} — {{ exp.org }}</div>
+            <span class="md-label-medium text-primary">{{ exp.period }}</span>
+          </div>
+          <p class="md-body-medium text-on-surface-variant" style="margin:4px 0 0;">{{ exp.description }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Technical Skills -->
+  <section class="md-card md-card--outlined md-section">
+    <div class="md-card__content">
+      <h2 class="md-title-large" style="margin:0;">{% if is_ms %}Kemahiran Teknikal{% else %}Technical Skills{% endif %}</h2>
+      <div class="md-grid-2">
+        {% for group in skills %}
+        <div>
+          <div class="md-title-small" style="margin-bottom:8px;">{{ group.domain }}</div>
+          <div class="md-chip-row">
+            {% for skill in group.items %}
+            <span class="md-chip md-chip--tech">{{ skill }}</span>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

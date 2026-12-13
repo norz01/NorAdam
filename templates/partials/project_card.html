@@ -1,0 +1,31 @@
+<article class="md-card md-card--elevated" id="project-{{ project.id }}">
+  <div class="md-card__media" aria-hidden="true">
+    <span class="material-symbols-outlined" style="font-size:40px;color:var(--md-sys-color-on-surface-variant);">folder</span>
+  </div>
+  <div class="md-card__content">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+      <h3 class="md-title-medium" style="margin:0;">{{ project.title }}</h3>
+      <span class="md-chip md-chip--tech" style="font-size:11px;padding:2px 8px;">{{ project.category }}</span>
+    </div>
+    <p class="md-body-small text-on-surface-variant" style="margin:8px 0;">{{ project.description }}</p>
+    <p class="md-label-small text-on-surface-variant" style="margin:8px 0 0 0;"><strong>Role:</strong> {{ project.role }}</p>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;">
+      {% for s in project.stack %}
+      <span class="md-chip md-chip--tech">{{ s }}</span>
+      {% endfor %}
+    </div>
+    <div style="margin-top:10px;">
+      {% for m in project.metrics %}
+      <span class="md-label-small text-on-surface-variant">• {{ m }}</span><br>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="md-card__actions">
+    {% if project.live_link %}
+    <a href="{{ project.live_link }}" target="_blank" rel="noopener" class="md-btn md-btn--outlined" style="flex:1;">Live</a>
+    {% endif %}
+    {% if project.repo_link %}
+    <a href="{{ project.repo_link }}" target="_blank" rel="noopener" class="md-btn md-btn--outlined" style="flex:1;">Repo</a>
+    {% endif %}
+  </div>
+</article>

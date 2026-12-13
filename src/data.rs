@@ -413,7 +413,7 @@ pub fn all_projects() -> Vec<Project> {
             category: ProjectCategory::Web,
             role: LocalizedStr {
                 en: "Full-Stack Developer".into(),
-                ms: "Pengembang Full-Stack".into(),
+                ms: "Pembangun Full-Stack".into(),
             },
             stack: vec!["Axum".into(), "Askama".into(), "HTMX".into(), "PostgreSQL".into()],
             live_link: Some("https://dashboard.tvetdfk.com".into()),
@@ -435,7 +435,7 @@ pub fn all_projects() -> Vec<Project> {
             category: ProjectCategory::Rust,
             role: LocalizedStr {
                 en: "Solo Developer".into(),
-                ms: "Pengembang Sendiri".into(),
+                ms: "Pembangun Sendiri".into(),
             },
             stack: vec!["Rust".into(), "Dioxus 0.7".into()],
             live_link: None,
@@ -457,7 +457,7 @@ pub fn all_projects() -> Vec<Project> {
             category: ProjectCategory::Rust,
             role: LocalizedStr {
                 en: "Solo Developer".into(),
-                ms: "Pengembang Sendiri".into(),
+                ms: "Pembangun Sendiri".into(),
             },
             stack: vec!["Rust".into(), "HTTP".into(), "Testing".into()],
             live_link: None,
@@ -501,7 +501,7 @@ pub fn all_projects() -> Vec<Project> {
             category: ProjectCategory::AiData,
             role: LocalizedStr {
                 en: "AI Developer".into(),
-                ms: "Pengembang AI".into(),
+                ms: "Pembangun AI".into(),
             },
             stack: vec!["Streamlit".into(), "Gemini API".into()],
             live_link: Some("https://tvetmara.tvetdfk.com".into()),
@@ -523,7 +523,7 @@ pub fn all_projects() -> Vec<Project> {
             category: ProjectCategory::AiData,
             role: LocalizedStr {
                 en: "AI Developer".into(),
-                ms: "Pengembang AI".into(),
+                ms: "Pembangun AI".into(),
             },
             stack: vec!["Streamlit".into(), "Moodle".into(), "Gemini API".into()],
             live_link: None,
@@ -545,7 +545,7 @@ pub fn all_projects() -> Vec<Project> {
             category: ProjectCategory::AiData,
             role: LocalizedStr {
                 en: "Automation Developer".into(),
-                ms: "Pengembang Automasi".into(),
+                ms: "Pembangun Automasi".into(),
             },
             stack: vec!["n8n".into(), "Gemini API".into()],
             live_link: None,
@@ -567,7 +567,7 @@ pub fn all_projects() -> Vec<Project> {
             category: ProjectCategory::Web,
             role: LocalizedStr {
                 en: "Developer".into(),
-                ms: "Pengembang".into(),
+                ms: "Pembangun".into(),
             },
             stack: vec!["Web".into()],
             live_link: Some("https://traveloloq.my".into()),

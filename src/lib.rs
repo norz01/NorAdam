@@ -1,6 +1,7 @@
 pub mod data;
 pub mod i18n;
 pub mod routes;
+pub mod templates;
 
 use std::sync::Once;
 

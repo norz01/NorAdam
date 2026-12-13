@@ -151,3 +151,85 @@ async fn projects_invalid_category_returns_all() {
     let count = body.get("count").and_then(|v| v.as_u64()).unwrap();
     assert_eq!(count, all_count, "invalid category returns all projects");
 }
+
+async fn text_body(app: &axum::Router, uri: &str) -> String {
+    let response = request(app, uri).await;
+    assert_eq!(
+        response.status(),
+        StatusCode::OK,
+        "unexpected status for {uri}"
+    );
+    let bytes = axum::body::to_bytes(response.into_body(), usize::MAX)
+        .await
+        .expect("read body");
+    String::from_utf8(bytes.to_vec()).expect("valid utf8 html")
+}
+
+#[tokio::test]
+async fn ssr_home_renders_en_and_ms() {
+    let app = build_app();
+    let en = text_body(&app, "/").await;
+    assert!(en.contains("Muhammad Nor Adam bin Ainoor"));
+    assert!(en.contains("@Norz_a"));
+    assert!(en.contains("muhammadnoradamainoor@gmail.com"));
+    assert!(!en.contains("adamainoor24@gmail.com"));
+
+    let ms = text_body(&app, "/?lang=ms").await;
+    assert!(ms.contains("Biodata &amp; Bidang Fokus"));
+    assert!(ms.contains("Projek Pilihan"));
+}
+
+#[tokio::test]
+async fn ssr_projects_and_htmx_partial_filter() {
+    let app = build_app();
+    let page = text_body(&app, "/projects").await;
+    assert!(page.contains("hx-get=\"/partials/projects"));
+
+    let rust_partial = text_body(&app, "/partials/projects?category=rust&lang=en").await;
+    assert!(rust_partial.contains("MCRustLauncher"));
+    assert!(rust_partial.contains("9router-rust"));
+}
+
+#[tokio::test]
+async fn ssr_resume_and_contact_render() {
+    let app = build_app();
+    let resume = text_body(&app, "/resume?lang=ms").await;
+    assert!(resume.contains("Cetak / Simpan PDF"));
+    assert!(resume.contains("TVETMARA Besut"));
+    assert!(resume.contains("RunCloud"));
+
+    let contact = text_body(&app, "/contact?lang=en").await;
+    assert!(contact.contains("hx-post=\"/api/contact\""));
+    assert!(contact.contains("@Norz_a"));
+    assert!(contact.contains("muhammadnoradamainoor@gmail.com"));
+}
+
+#[tokio::test]
+async fn switch_lang_sets_cookie_and_redirects_safely() {
+    let app = build_app();
+    let response = request(&app, "/lang/ms?next=/resume").await;
+    assert_eq!(response.status(), StatusCode::SEE_OTHER);
+    assert_eq!(
+        response
+            .headers()
+            .get("location")
+            .and_then(|v| v.to_str().ok()),
+        Some("/resume")
+    );
+    let cookie = response
+        .headers()
+        .get("set-cookie")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or_default();
+    assert!(cookie.contains("lang=ms"));
+
+    // Open redirect attempt must fall back to "/"
+    let unsafe_resp = request(&app, "/lang/en?next=//evil.example").await;
+    assert_eq!(
+        unsafe_resp
+            .headers()
+            .get("location")
+            .and_then(|v| v.to_str().ok()),
+        Some("/")
+    );
+}

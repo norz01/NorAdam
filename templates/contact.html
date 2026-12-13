@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="section-max-width section-pad md-stack">
+  <section>
+    <h1 class="md-headline-large" style="margin:0;">{% if is_ms %}Hubungi Saya{% else %}Get in Touch{% endif %}</h1>
+    <p class="md-body-large text-on-surface-variant" style="margin:8px 0 0; max-width: 68ch;">
+      {% if is_ms %}
+      Untuk peluang kerja, latihan industri, kolaborasi projek, atau pertanyaan teknikal, hubungi saya terus di Telegram atau email, ataupun hantar mesej pantas di bawah.
+      {% else %}
+      For opportunities, internships, project collaborations, or technical questions, reach out directly on Telegram or email, or send a quick message below.
+      {% endif %}
+    </p>
+  </section>
+
+  <!-- Direct Channels -->
+  <section class="md-grid-3">
+    <article class="md-card md-card--elevated">
+      <div class="md-card__content">
+        <span class="material-symbols-outlined text-primary" style="font-size:28px">send</span>
+        <h2 class="md-title-large" style="margin:0;">Telegram</h2>
+        <p class="md-body-medium text-on-surface-variant" style="margin:0;">
+          {% if is_ms %}Saluran terpantas untuk chat terus.{% else %}Fastest channel for a direct reply.{% endif %}
+        </p>
+        <div class="md-mono md-body-medium">{{ telegram }}</div>
+      </div>
+      <div class="md-card__actions">
+        <a class="md-btn md-btn--filled" href="{{ telegram_url }}" target="_blank" rel="noopener">
+          <span class="material-symbols-outlined">open_in_new</span>
+          <span>{% if is_ms %}Buka Telegram{% else %}Open Telegram{% endif %}</span>
+        </a>
+      </div>
+    </article>
+
+    <article class="md-card md-card--elevated">
+      <div class="md-card__content">
+        <span class="material-symbols-outlined text-primary" style="font-size:28px">mail</span>
+        <h2 class="md-title-large" style="margin:0;">Email</h2>
+        <p class="md-body-medium text-on-surface-variant" style="margin:0;">
+          {% if is_ms %}Sesuai untuk tawaran rasmi &amp; dokumen.{% else %}Best for formal inquiries and attachments.{% endif %}
+        </p>
+        <div class="md-mono md-body-small" style="word-break:break-all;">{{ email }}</div>
+      </div>
+      <div class="md-card__actions">
+        <a class="md-btn md-btn--tonal" href="mailto:{{ email }}">
+          <span class="material-symbols-outlined">mail</span>
+          <span>Email</span>
+        </a>
+        <button
+          type="button"
+          class="md-btn md-btn--outlined"
+          data-copy-email="{{ email }}"
+          data-copy-msg="{% if is_ms %}Email disalin: {{ email }}{% else %}Email copied: {{ email }}{% endif %}">
+          <span class="material-symbols-outlined">content_copy</span>
+          <span>{% if is_ms %}Salin{% else %}Copy{% endif %}</span>
+        </button>
+      </div>
+    </article>
+
+    <article class="md-card md-card--elevated">
+      <div class="md-card__content">
+        <span class="material-symbols-outlined text-primary" style="font-size:28px">code</span>
+        <h2 class="md-title-large" style="margin:0;">GitHub</h2>
+        <p class="md-body-medium text-on-surface-variant" style="margin:0;">
+          {% if is_ms %}Kod sumber dan projek sumber terbuka.{% else %}Source code and public repositories.{% endif %}
+        </p>
+        <div class="md-mono md-body-medium">github.com/norz01</div>
+      </div>
+      <div class="md-card__actions">
+        <a class="md-btn md-btn--outlined" href="{{ github }}" target="_blank" rel="noopener">
+          <span class="material-symbols-outlined">open_in_new</span>
+          <span>{% if is_ms %}Lihat GitHub{% else %}View GitHub{% endif %}</span>
+        </a>
+      </div>
+    </article>
+  </section>
+
+  <!-- Rust-Powered Quick Message Form -->
+  <section class="md-card md-card--outlined">
+    <div class="md-card__content" style="padding:28px;">
+      <h2 class="md-headline-small" style="margin:0;">
+        {% if is_ms %}Hantar Mesej Pantas{% else %}Send a Quick Message{% endif %}
+      </h2>
+      <p class="md-body-medium text-on-surface-variant" style="margin:0;">
+        {% if is_ms %}
+        Diproses terus oleh backend Rust (Axum). Tinggalkan nama, email atau username Telegram, dan mesej anda.
+        {% else %}
+        Processed directly by the Rust (Axum) backend. Leave your name, email or Telegram handle, and message.
+        {% endif %}
+      </p>
+
+      <div id="contact-feedback"></div>
+
+      <form
+        class="md-form"
+        hx-post="/api/contact"
+        hx-target="#contact-feedback"
+        hx-swap="innerHTML">
+        <input type="hidden" name="lang" value="{{ lang_code }}">
+        <div class="md-honeypot" aria-hidden="true">
+          <label for="website">Website</label>
+          <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+
+        <div class="md-grid-2">
+          <div class="md-field">
+            <label class="md-field__label" for="contact-name">{% if is_ms %}Nama{% else %}Name{% endif %}</label>
+            <input class="md-input" id="contact-name" name="name" type="text" required maxlength="100" placeholder="{% if is_ms %}Nama anda{% else %}Your name{% endif %}">
+          </div>
+          <div class="md-field">
+            <label class="md-field__label" for="contact-reply">{% if is_ms %}Email atau Telegram{% else %}Email or Telegram{% endif %}</label>
+            <input class="md-input" id="contact-reply" name="contact" type="text" required maxlength="140" placeholder="you@example.com / @username">
+          </div>
+        </div>
+
+        <div class="md-field">
+          <label class="md-field__label" for="contact-message">{% if is_ms %}Mesej{% else %}Message{% endif %}</label>
+          <textarea class="md-textarea" id="contact-message" name="message" required maxlength="2000" placeholder="{% if is_ms %}Ceritakan ringkas tentang projek, peluang, atau soalan anda...{% else %}Tell me briefly about your project, role, or question...{% endif %}"></textarea>
+        </div>
+
+        <div class="md-btn-row">
+          <button type="submit" class="md-btn md-btn--filled">
+            <span class="material-symbols-outlined">send</span>
+            <span>{% if is_ms %}Hantar Mesej{% else %}Send Message{% endif %}</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="{{ lang_code }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="{{ page_description }}">
+  <title>{{ page_title }} — NorAdam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Roboto:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400..500,0..1,0" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/m3.css">
+  <script src="https://unpkg.com/htmx.org@2.0.4" defer></script>
+</head>
+<body>
+  <div class="md-shell">
+    <!-- Top App Bar -->
+    <header class="md-top-app-bar">
+      <a class="md-top-app-bar__left" href="/">
+        <div class="md-top-app-bar__avatar" aria-hidden="true">NA</div>
+        <div class="md-top-app-bar__brand">NorAdam</div>
+      </a>
+      <div class="md-top-app-bar__right">
+        {% if is_ms %}
+        <a class="md-lang-switcher" href="/lang/en?next={{ request_path }}" aria-label="Switch to English">
+          <span class="material-symbols-outlined" style="font-size:16px">translate</span>
+          <span>EN</span>
+        </a>
+        {% else %}
+        <a class="md-lang-switcher" href="/lang/ms?next={{ request_path }}" aria-label="Tukar ke Bahasa Melayu">
+          <span class="material-symbols-outlined" style="font-size:16px">translate</span>
+          <span>BM</span>
+        </a>
+        {% endif %}
+        <button id="md-theme-toggle" class="md-theme-toggle" type="button" aria-label="{% if is_ms %}Tukar tema gelap atau cerah{% else %}Toggle dark or light theme{% endif %}">
+          <span class="material-symbols-outlined" id="md-theme-icon">dark_mode</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="md-main">
+      <!-- Desktop Navigation Rail -->
+      <nav class="md-rail" aria-label="Main navigation">
+        <div class="md-rail__container">
+          <div class="md-rail__destinations">
+            <a class="md-rail__item {% if active_nav == "home" %}md-rail__item--active{% endif %}" href="/">
+              <span class="material-symbols-outlined">home</span>
+              <span>{% if is_ms %}Utama{% else %}Home{% endif %}</span>
+            </a>
+            <a class="md-rail__item {% if active_nav == "projects" %}md-rail__item--active{% endif %}" href="/projects">
+              <span class="material-symbols-outlined">folder_code</span>
+              <span>{% if is_ms %}Projek{% else %}Projects{% endif %}</span>
+            </a>
+            <a class="md-rail__item {% if active_nav == "resume" %}md-rail__item--active{% endif %}" href="/resume">
+              <span class="material-symbols-outlined">description</span>
+              <span>Resume</span>
+            </a>
+            <a class="md-rail__item {% if active_nav == "contact" %}md-rail__item--active{% endif %}" href="/contact">
+              <span class="material-symbols-outlined">mail</span>
+              <span>{% if is_ms %}Hubungi{% else %}Contact{% endif %}</span>
+            </a>
+          </div>
+          <div class="md-rail__divider"></div>
+          <div class="md-rail__footer">
+            <a class="md-rail__item md-rail__item--bottom" href="https://t.me/Norz_a" target="_blank" rel="noopener">
+              <span class="material-symbols-outlined">send</span>
+              <span>Telegram</span>
+            </a>
+            <a class="md-rail__item md-rail__item--bottom" href="https://github.com/norz01" target="_blank" rel="noopener">
+              <span class="material-symbols-outlined">code</span>
+              <span>GitHub</span>
+            </a>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Mobile Bottom Navigation Bar -->
+      <nav class="md-bottom-nav" aria-label="Mobile navigation">
+        <a class="md-bottom-nav__item {% if active_nav == "home" %}md-bottom-nav__item--active{% endif %}" href="/">
+          <span class="material-symbols-outlined">home</span>
+          <span>{% if is_ms %}Utama{% else %}Home{% endif %}</span>
+        </a>
+        <a class="md-bottom-nav__item {% if active_nav == "projects" %}md-bottom-nav__item--active{% endif %}" href="/projects">
+          <span class="material-symbols-outlined">folder_code</span>
+          <span>{% if is_ms %}Projek{% else %}Projects{% endif %}</span>
+        </a>
+        <a class="md-bottom-nav__item {% if active_nav == "resume" %}md-bottom-nav__item--active{% endif %}" href="/resume">
+          <span class="material-symbols-outlined">description</span>
+          <span>Resume</span>
+        </a>
+        <a class="md-bottom-nav__item {% if active_nav == "contact" %}md-bottom-nav__item--active{% endif %}" href="/contact">
+          <span class="material-symbols-outlined">mail</span>
+          <span>{% if is_ms %}Hubungi{% else %}Contact{% endif %}</span>
+        </a>
+      </nav>
+
+      <main>
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+
+    <footer class="md-footer">
+      <div class="md-footer-inner">
+        <div class="md-footer__links">
+          <a href="https://t.me/Norz_a" target="_blank" rel="noopener">Telegram @Norz_a</a>
+          <a href="mailto:muhammadnoradamainoor@gmail.com">muhammadnoradamainoor@gmail.com</a>
+          <a href="https://github.com/norz01" target="_blank" rel="noopener">GitHub norz01</a>
+        </div>
+        <div>
+          &copy; 2026 Muhammad Nor Adam bin Ainoor &middot;
+          {% if is_ms %}Dibina dengan Full-Stack Rust (Axum + Askama + HTMX) &amp; Material Design 3.{% else %}Built with Full-Stack Rust (Axum + Askama + HTMX) &amp; Material Design 3.{% endif %}
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div id="md-snackbar" class="md-snackbar" role="status" aria-live="polite">
+    <span class="material-symbols-outlined">check_circle</span>
+    <span id="md-snackbar-msg"></span>
+  </div>
+
+  <script defer src="/static/js/app.js"></script>
+</body>
+</html>

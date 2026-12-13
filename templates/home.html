@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="section-max-width section-pad md-stack">
+  <!-- Hero & Quick Biodata -->
+  <section class="md-hero">
+    <div class="md-hero__top">
+      <div class="md-avatar md-avatar--lg" aria-hidden="true">NA</div>
+      <div>
+        <div class="md-label-medium text-primary">@norz &middot; {{ location }}</div>
+        <h1 class="md-headline-large" style="margin:4px 0 6px;">{{ name }}</h1>
+        <div class="md-title-medium text-on-surface-variant">{{ role }}</div>
+      </div>
+    </div>
+
+    <p class="md-body-large" style="margin:0; max-width: 72ch;">{{ bio }}</p>
+
+    <div class="md-chip-row">
+      <span class="md-badge md-badge--primary">
+        <span class="material-symbols-outlined" style="font-size:16px">military_tech</span>
+        {% if is_ms %}Pingat Perak WSMB 2026 (Cloud Computing){% else %}WSMB 2026 Silver Medal (Cloud Computing){% endif %}
+      </span>
+      <span class="md-badge">
+        <span class="material-symbols-outlined" style="font-size:16px">emoji_events</span>
+        {% if is_ms %}Pingat Gangsa iCompEx 2026{% else %}iCompEx 2026 Bronze Medal{% endif %}
+      </span>
+      <span class="md-badge">
+        <span class="material-symbols-outlined" style="font-size:16px">verified</span>
+        RunCloud Certified (Advanced)
+      </span>
+    </div>
+
+    <div class="md-btn-row">
+      <a class="md-btn md-btn--filled" href="{{ telegram_url }}" target="_blank" rel="noopener">
+        <span class="material-symbols-outlined">send</span>
+        <span>{% if is_ms %}Chat di Telegram (@Norz_a){% else %}Message on Telegram (@Norz_a){% endif %}</span>
+      </a>
+      <a class="md-btn md-btn--tonal" href="mailto:{{ email }}">
+        <span class="material-symbols-outlined">mail</span>
+        <span>{% if is_ms %}Hantar Email{% else %}Email Me{% endif %}</span>
+      </a>
+      <a class="md-btn md-btn--outlined" href="/resume">
+        <span class="material-symbols-outlined">description</span>
+        <span>{% if is_ms %}Lihat Resume{% else %}View Resume{% endif %}</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- BioData & Core Focus Areas -->
+  <section>
+    <div class="md-section-header">
+      <div>
+        <h2 class="md-headline-medium" style="margin:0;">{% if is_ms %}Biodata &amp; Bidang Fokus{% else %}Biodata &amp; Focus Areas{% endif %}</h2>
+      </div>
+    </div>
+    <div class="md-grid-2">
+      <article class="md-card md-card--outlined">
+        <div class="md-card__content">
+          <div class="md-title-medium">{% if is_ms %}Maklumat Ringkas{% else %}Quick Biodata{% endif %}</div>
+          <div class="md-body-medium"><strong>{% if is_ms %}Nama Penuh{% else %}Full Name{% endif %}:</strong> {{ name }}</div>
+          <div class="md-body-medium"><strong>{% if is_ms %}Pengajian{% else %}Education{% endif %}:</strong> {{ education_summary }}</div>
+          <div class="md-body-medium"><strong>{% if is_ms %}Lokasi{% else %}Location{% endif %}:</strong> {{ location }}</div>
+          <div class="md-body-medium"><strong>{% if is_ms %}Bahasa{% else %}Languages{% endif %}:</strong> {% if is_ms %}Bahasa Melayu &amp; English{% else %}Bahasa Melayu &amp; English{% endif %}</div>
+          <div class="md-body-medium"><strong>{% if is_ms %}Hubungi{% else %}Contact{% endif %}:</strong> {{ email }} &middot; {{ telegram }}</div>
+        </div>
+      </article>
+
+      <article class="md-card md-card--outlined">
+        <div class="md-card__content">
+          <div class="md-title-medium">{% if is_ms %}Apa Yang Saya Bina{% else %}What I Build{% endif %}</div>
+          <div class="md-body-medium">
+            {% if is_ms %}
+            <strong>Cloud &amp; Homelab:</strong> Proxmox VE, LXC, Docker/Podman, Cloudflare Tunnel &amp; Workers, serta GPU server Tesla T4 untuk AI tempatan.
+            {% else %}
+            <strong>Cloud &amp; Homelab:</strong> Proxmox VE, LXC containers, Docker/Podman, Cloudflare Tunnels &amp; Workers, and an Ubuntu Tesla T4 GPU server for local AI.
+            {% endif %}
+          </div>
+          <div class="md-body-medium">
+            {% if is_ms %}
+            <strong>Full-Stack Rust:</strong> Aplikasi web SSR guna Axum, proxy HTTP/SSE berprestasi tinggi (9router-rust), dan aplikasi desktop Dioxus 0.7 (MCRustLauncher).
+            {% else %}
+            <strong>Full-Stack Rust:</strong> SSR web services with Axum, high-throughput HTTP/SSE proxies (9router-rust), and offline-first Dioxus 0.7 desktop apps (MCRustLauncher).
+            {% endif %}
+          </div>
+          <div class="md-body-medium">
+            {% if is_ms %}
+            <strong>AI &amp; Sistem Data:</strong> Pipeline ML Random Forest + FastAPI, integrasi Gemini API, dan automasi aliran kerja n8n.
+            {% else %}
+            <strong>AI &amp; Data Systems:</strong> Random Forest ML pipelines with FastAPI, Gemini API streaming integrations, and n8n workflow automation.
+            {% endif %}
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Featured Projects -->
+  <section>
+    <div class="md-section-header">
+      <div>
+        <h2 class="md-headline-medium" style="margin:0;">{% if is_ms %}Projek Pilihan{% else %}Featured Projects{% endif %}</h2>
+        <p class="md-body-medium text-on-surface-variant" style="margin:6px 0 0;">
+          {% if is_ms %}Sistem sebenar yang sedang berjalan atau dibangunkan secara aktif.{% else %}Real systems running in production or under active engineering.{% endif %}
+        </p>
+      </div>
+      <a class="md-btn md-btn--tonal" href="/projects">
+        <span>{% if is_ms %}Semua Projek{% else %}All Projects{% endif %}</span>
+        <span class="material-symbols-outlined">arrow_forward</span>
+      </a>
+    </div>
+
+    <div class="md-grid-2">
+      {% for project in featured_projects %}
+      <article class="md-card md-card--elevated">
+        <div class="md-card__content">
+          <div class="md-label-medium text-primary">{{ project.category_label }} &middot; {{ project.role }}</div>
+          <h3 class="md-title-large" style="margin:0;">{{ project.title }}</h3>
+          <p class="md-body-medium text-on-surface-variant" style="margin:0;">{{ project.description }}</p>
+          <div class="md-chip-row">
+            {% for tech in project.stack %}
+            <span class="md-chip md-chip--tech">{{ tech }}</span>
+            {% endfor %}
+          </div>
+          {% if !project.metrics.is_empty() %}
+          <div class="md-kpi-row">
+            {% for metric in project.metrics %}
+            <span class="md-badge">{{ metric }}</span>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+        {% if project.live_link.is_some() || project.repo_link.is_some() %}
+        <div class="md-card__actions">
+          {% if let Some(url) = project.live_link %}
+          <a class="md-btn md-btn--tonal" href="{{ url }}" target="_blank" rel="noopener">
+            <span class="material-symbols-outlined">open_in_new</span>
+            <span>{% if is_ms %}Lihat Live{% else %}Live Site{% endif %}</span>
+          </a>
+          {% endif %}
+          {% if let Some(repo) = project.repo_link %}
+          <a class="md-btn md-btn--outlined" href="{{ repo }}" target="_blank" rel="noopener">
+            <span class="material-symbols-outlined">code</span>
+            <span>GitHub</span>
+          </a>
+          {% endif %}
+        </div>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Direct Contact CTA Band -->
+  <section class="md-card md-card--surface">
+    <div class="md-card__content" style="padding: 28px;">
+      <h2 class="md-headline-small" style="margin:0;">
+        {% if is_ms %}Nak bincang projek, internship, atau kolaborasi?{% else %}Interested in working together, an internship, or a technical chat?{% endif %}
+      </h2>
+      <p class="md-body-medium text-on-surface-variant" style="margin:0; max-width: 64ch;">
+        {% if is_ms %}
+        Cara paling cepat untuk hubungi saya ialah melalui Telegram atau email. Saya biasanya balas dalam masa 24 jam.
+        {% else %}
+        Telegram and email are the fastest ways to reach me. I usually reply within 24 hours.
+        {% endif %}
+      </p>
+      <div class="md-btn-row" style="margin-top:8px;">
+        <a class="md-btn md-btn--filled" href="{{ telegram_url }}" target="_blank" rel="noopener">
+          <span class="material-symbols-outlined">send</span>
+          <span>Telegram {{ telegram }}</span>
+        </a>
+        <a class="md-btn md-btn--tonal" href="/contact">
+          <span class="material-symbols-outlined">mail</span>
+          <span>{% if is_ms %}Buka Halaman Hubungi{% else %}Open Contact Page{% endif %}</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
