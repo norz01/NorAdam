@@ -1,12 +1,13 @@
-use std::net::SocketAddr;
-
-use axum::serve;
-use noradam::build_app;
-use tokio::net::TcpListener;
-use tracing::info;
-
+#[cfg(not(target_arch = "wasm32"))]
 #[tokio::main]
 async fn main() {
+    use std::net::SocketAddr;
+
+    use axum::serve;
+    use noradam::build_app;
+    use tokio::net::TcpListener;
+    use tracing::info;
+
     let app = build_app();
 
     let port: u16 = std::env::var("PORT")
@@ -21,3 +22,6 @@ async fn main() {
         .expect("failed to bind address");
     serve(listener, app).await.expect("server error");
 }
+
+#[cfg(target_arch = "wasm32")]
+fn main() {}

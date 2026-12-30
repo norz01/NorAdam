@@ -1,0 +1,15 @@
+name = "noradam"
+main = "build/index.js"
+compatibility_date = "2026-12-01"
+
+[build]
+command = "cargo install -q worker-build && worker-build --release"
+
+# Optional: uncomment if you add extra static media such as static/img/avatar.webp
+# [assets]
+# directory = "./static"
+# binding = "ASSETS"
+
+# Optional secrets for Telegram contact form notifications (set via CLI, never commit):
+#   npx wrangler secret put TELEGRAM_BOT_TOKEN
+#   npx wrangler secret put TELEGRAM_CHAT_ID

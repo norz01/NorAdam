@@ -7,16 +7,22 @@ use axum::{
     Router,
 };
 use serde::Deserialize;
+#[cfg(not(target_arch = "wasm32"))]
 use tower_http::services::ServeDir;
 use tracing::{error, warn};
 
-use crate::contact::{submit_contact, RateLimiter};
+use crate::contact::{submit_contact, RateLimiter, TelegramConfig};
 use crate::data::{filter_projects_by_category, ProjectCategory, ResumeData, SiteProfile};
 use crate::i18n::{resolve_lang, Lang};
 use crate::templates::{
     build_category_chips, pick, ContactTemplate, HomeTemplate, ProjectCardsPartial, ProjectView,
     ProjectsTemplate, ResumeTemplate,
 };
+
+#[cfg(target_arch = "wasm32")]
+const M3_CSS: &str = include_str!("../static/css/m3.css");
+#[cfg(target_arch = "wasm32")]
+const APP_JS: &str = include_str!("../static/js/app.js");
 
 /// Application state shared across handlers.
 #[derive(Clone)]
@@ -25,6 +31,7 @@ pub struct AppState {
     pub resume: ResumeData,
     pub projects: Vec<crate::data::Project>,
     pub rate_limiter: RateLimiter,
+    pub telegram: Option<TelegramConfig>,
 }
 
 /// Query parameters for language-aware endpoints.
@@ -47,7 +54,7 @@ pub struct ProjectsQuery {
 }
 
 pub fn build_router(state: AppState) -> Router {
-    Router::new()
+    let router = Router::new()
         .route("/", get(home_page))
         .route("/projects", get(projects_page))
         .route("/partials/projects", get(projects_partial))
@@ -57,9 +64,46 @@ pub fn build_router(state: AppState) -> Router {
         .route("/healthz", get(healthz))
         .route("/api/profile", get(profile))
         .route("/api/projects", get(projects))
-        .route("/api/contact", post(submit_contact))
-        .nest_service("/static", ServeDir::new("static"))
-        .with_state(state)
+        .route("/api/contact", post(submit_contact));
+
+    #[cfg(not(target_arch = "wasm32"))]
+    let router = router.nest_service("/static", ServeDir::new("static"));
+
+    #[cfg(target_arch = "wasm32")]
+    let router = router
+        .route("/static/css/m3.css", get(serve_m3_css))
+        .route("/static/js/app.js", get(serve_app_js));
+
+    router.with_state(state)
+}
+
+#[cfg(target_arch = "wasm32")]
+async fn serve_m3_css() -> Response {
+    (
+        StatusCode::OK,
+        [
+            (header::CONTENT_TYPE, "text/css; charset=utf-8"),
+            (header::CACHE_CONTROL, "public, max-age=3600"),
+        ],
+        M3_CSS,
+    )
+        .into_response()
+}
+
+#[cfg(target_arch = "wasm32")]
+async fn serve_app_js() -> Response {
+    (
+        StatusCode::OK,
+        [
+            (
+                header::CONTENT_TYPE,
+                "application/javascript; charset=utf-8",
+            ),
+            (header::CACHE_CONTROL, "public, max-age=3600"),
+        ],
+        APP_JS,
+    )
+        .into_response()
 }
 
 fn render_html<T: Template>(tmpl: &T) -> Response {
