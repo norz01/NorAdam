@@ -15,7 +15,7 @@ rustup target add wasm32-unknown-unknown
 
 if ! command -v worker-build >/dev/null 2>&1; then
   echo "Installing worker-build..."
-  cargo install -q worker-build
+  cargo install -q "worker-build@^0.10"
 fi
 
 worker-build --release
