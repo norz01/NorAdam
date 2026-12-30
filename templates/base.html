@@ -14,6 +14,8 @@
   <script src="https://unpkg.com/htmx.org@2.0.4" defer></script>
 </head>
 <body>
+  <canvas id="md-leaves-canvas" class="md-leaves-canvas" aria-hidden="true"></canvas>
+
   <div class="md-shell">
     <!-- Top App Bar -->
     <header class="md-top-app-bar">
@@ -33,6 +35,9 @@
           <span>BM</span>
         </a>
         {% endif %}
+        <button id="md-leaves-toggle" class="md-theme-toggle" type="button" aria-pressed="true" aria-label="{% if is_ms %}Hidupkan atau matikan animasi daun gugur{% else %}Toggle falling leaves effect{% endif %}" title="{% if is_ms %}Daun gugur{% else %}Falling leaves{% endif %}">
+          <span class="material-symbols-outlined" id="md-leaves-icon">eco</span>
+        </button>
         <button id="md-theme-toggle" class="md-theme-toggle" type="button" aria-label="{% if is_ms %}Tukar tema gelap atau cerah{% else %}Toggle dark or light theme{% endif %}">
           <span class="material-symbols-outlined" id="md-theme-icon">dark_mode</span>
         </button>
@@ -95,7 +100,7 @@
         </a>
       </nav>
 
-      <main>
+      <main class="md-page-enter">
         {% block content %}{% endblock %}
       </main>
     </div>
